@@ -46,6 +46,8 @@ func NewGeneratorSetAttribute(name string, a *provider.SetAttribute) (GeneratorS
 
 	v := convert.NewValidators(convert.ValidatorTypeSet, a.Validators.CustomValidators())
 
+	d.AppendValidators(v)
+
 	return GeneratorSetAttribute{
 		AssociatedExternalType: generatorschema.NewAssocExtType(a.AssociatedExternalType),
 		OptionalRequired:       c,

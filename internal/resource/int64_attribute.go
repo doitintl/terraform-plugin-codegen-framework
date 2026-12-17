@@ -47,6 +47,8 @@ func NewGeneratorInt64Attribute(name string, a *resource.Int64Attribute) (Genera
 
 	v := convert.NewValidators(convert.ValidatorTypeInt64, a.Validators.CustomValidators())
 
+	d.AppendValidators(v)
+
 	return GeneratorInt64Attribute{
 		AssociatedExternalType:   generatorschema.NewAssocExtType(a.AssociatedExternalType),
 		ComputedOptionalRequired: c,

@@ -571,6 +571,111 @@ func TestGeneratorSetAttribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &resource.SetAttribute{
+				Description: new("Tags"),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.SetValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorSetAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeSet,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Tags\nPossible values: `alpha`, `beta`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeSet, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeSet, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+					},
+				}),
+			},
+		},
+		"validators-enum-nil-description": {
+			input: &resource.SetAttribute{
+				ElementType: specschema.ElementType{
+					Float64: &specschema.Float64Type{},
+				},
+				Validators: specschema.SetValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/float64validator",
+								},
+							},
+							SchemaDefinition: "setvalidator.ValueFloat64sAre(\nfloat64validator.OneOf(\n1.5,\n2.5,\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorSetAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeSet,
+					"types.Float64Type",
+					"name",
+				),
+				Description: convert.NewDescription(new("Possible values: `1.5`, `2.5`")),
+				ElementType: specschema.ElementType{
+					Float64: &specschema.Float64Type{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					Float64: &specschema.Float64Type{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeSet, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeSet, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/float64validator",
+							},
+						},
+						SchemaDefinition: "setvalidator.ValueFloat64sAre(\nfloat64validator.OneOf(\n1.5,\n2.5,\n),\n)",
+					},
+				}),
+			},
+		},
 		"plan-modifiers": {
 			input: &resource.SetAttribute{
 				ElementType: specschema.ElementType{

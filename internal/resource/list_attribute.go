@@ -52,6 +52,8 @@ func NewGeneratorListAttribute(name string, a *resource.ListAttribute) (Generato
 
 	v := convert.NewValidators(convert.ValidatorTypeList, a.Validators.CustomValidators())
 
+	d.AppendValidators(v)
+
 	return GeneratorListAttribute{
 		AssociatedExternalType:   generatorschema.NewAssocExtType(a.AssociatedExternalType),
 		ComputedOptionalRequired: c,

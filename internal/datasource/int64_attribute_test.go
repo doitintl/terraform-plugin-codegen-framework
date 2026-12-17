@@ -147,6 +147,37 @@ func TestGeneratorInt64Attribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &datasource.Int64Attribute{
+				Description: new("Priority"),
+				Validators: specschema.Int64Validators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/int64validator",
+								},
+							},
+							SchemaDefinition: "int64validator.OneOf(\n1,\n2,\n3,\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorInt64Attribute{
+				CustomType:  convert.NewCustomTypePrimitive(nil, nil, "name"),
+				Description: convert.NewDescription(new("Priority\nPossible values: `1`, `2`, `3`")),
+				Validators: convert.NewValidators(convert.ValidatorTypeInt64, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/int64validator",
+							},
+						},
+						SchemaDefinition: "int64validator.OneOf(\n1,\n2,\n3,\n)",
+					},
+				}),
+			},
+		},
 	}
 
 	for name, testCase := range testCases {

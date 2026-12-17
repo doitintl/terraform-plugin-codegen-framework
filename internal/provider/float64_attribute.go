@@ -41,6 +41,8 @@ func NewGeneratorFloat64Attribute(name string, a *provider.Float64Attribute) (Ge
 
 	v := convert.NewValidators(convert.ValidatorTypeFloat64, a.Validators.CustomValidators())
 
+	d.AppendValidators(v)
+
 	return GeneratorFloat64Attribute{
 		AssociatedExternalType: schema.NewAssocExtType(a.AssociatedExternalType),
 		OptionalRequired:       c,
