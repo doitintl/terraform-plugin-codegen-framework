@@ -4,13 +4,20 @@
 package convert
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"math"
+	"math/big"
 	"strconv"
 	"strings"
+
+	"github.com/hashicorp/terraform-plugin-codegen-spec/code"
 )
+
+const validatorModulePrefix = "github.com/hashicorp/terraform-plugin-framework-validators/"
 
 // AppendValidators parses OneOf validators (stringvalidator.OneOf,
 // int64validator.OneOf, float64validator.OneOf) from the provided Validators
@@ -34,6 +41,9 @@ func (d *Description) AppendValidators(v Validators) {
 			continue
 		}
 
+		// Resolve local identifiers for validator packages, honoring any import aliases.
+		identToPkg := resolveValidatorPackages(custom.Imports)
+
 		// Inspect the AST to find OneOf calls
 		ast.Inspect(expr, func(n ast.Node) bool {
 			// We look for function calls
@@ -49,14 +59,19 @@ func (d *Description) AppendValidators(v Validators) {
 				return true
 			}
 
-			// Check package name
+			// Check package identifier
 			id, ok := sel.X.(*ast.Ident)
 			if !ok {
 				return true
 			}
 
+			pkgName, ok := identToPkg[id.Name]
+			if !ok {
+				return true
+			}
+
 			// Do not document map key constraints as "Possible values".
-			if id.Name == "mapvalidator" && sel.Sel.Name == "KeysAre" {
+			if pkgName == "mapvalidator" && sel.Sel.Name == "KeysAre" {
 				return false
 			}
 
@@ -64,7 +79,7 @@ func (d *Description) AppendValidators(v Validators) {
 				return true
 			}
 
-			values := extractOneOfValues(id.Name, call.Args)
+			values := extractOneOfValues(pkgName, call.Args)
 			if len(values) == 0 {
 				return true
 			}
@@ -127,6 +142,33 @@ func extractOneOfValues(pkgName string, args []ast.Expr) []string {
 	return values
 }
 
+func resolveValidatorPackages(imports []code.Import) map[string]string {
+	identToPkg := map[string]string{
+		"mapvalidator":     "mapvalidator",
+		"stringvalidator":  "stringvalidator",
+		"int64validator":   "int64validator",
+		"float64validator": "float64validator",
+	}
+
+	for _, imp := range imports {
+		pkg, ok := strings.CutPrefix(imp.Path, validatorModulePrefix)
+		if !ok {
+			continue
+		}
+		if _, known := identToPkg[pkg]; !known {
+			continue
+		}
+		if imp.Alias != nil && *imp.Alias != "" {
+			delete(identToPkg, pkg)
+			if *imp.Alias != "_" && *imp.Alias != "." {
+				identToPkg[*imp.Alias] = pkg
+			}
+		}
+	}
+
+	return identToPkg
+}
+
 func extractNumericLiteral(arg ast.Expr, allowFloat bool) (string, bool) {
 	prefix := ""
 	if unary, ok := arg.(*ast.UnaryExpr); ok && (unary.Op == token.SUB || unary.Op == token.ADD) {
@@ -141,13 +183,34 @@ func extractNumericLiteral(arg ast.Expr, allowFloat bool) (string, bool) {
 		return "", false
 	}
 
+	raw := prefix + lit.Value
+
 	switch lit.Kind {
 	case token.INT:
-		return prefix + lit.Value, true
-	case token.FLOAT:
-		if allowFloat {
-			return prefix + lit.Value, true
+		val, err := strconv.ParseInt(raw, 0, 64)
+		if err == nil {
+			return strconv.FormatInt(val, 10), true
 		}
+		if allowFloat && errors.Is(err, strconv.ErrRange) {
+			if bi, ok := new(big.Int).SetString(raw, 0); ok {
+				return bi.String(), true
+			}
+		}
+	case token.FLOAT:
+		if !allowFloat {
+			return "", false
+		}
+		val, err := strconv.ParseFloat(raw, 64)
+		if err != nil || math.IsNaN(val) || math.IsInf(val, 0) {
+			return "", false
+		}
+		if val == 0 {
+			val = 0
+		}
+		if math.Abs(val) >= 1e15 || (val != 0 && math.Abs(val) < 1e-6) {
+			return strconv.FormatFloat(val, 'g', -1, 64), true
+		}
+		return strconv.FormatFloat(val, 'f', -1, 64), true
 	}
 
 	return "", false

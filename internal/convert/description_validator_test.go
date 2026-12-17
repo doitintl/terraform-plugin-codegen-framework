@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/terraform-plugin-codegen-spec/code"
 	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
 )
 
@@ -147,6 +148,45 @@ func TestDescription_AppendValidators(t *testing.T) {
 			expectedDesc: "Map keys",
 		},
 		{
+			name:        "Aliased mapvalidator KeysAre OneOf should not append",
+			initialDesc: new("Map keys"),
+			validators: NewValidators(ValidatorTypeMap, specschema.CustomValidators{
+				{
+					Imports: []code.Import{
+						{
+							Alias: new("mv"),
+							Path:  "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+						},
+						{
+							Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+						},
+					},
+					SchemaDefinition: "mv.KeysAre(\nstringvalidator.OneOf(\n\"k1\",\n\"k2\",\n),\n)",
+				},
+			}),
+			expectedDesc: "Map keys",
+		},
+		{
+			name:        "Aliased stringvalidator OneOf should append",
+			initialDesc: new("Statuses"),
+			validators: NewValidators(ValidatorTypeList, specschema.CustomValidators{
+				{
+					Imports: []code.Import{
+						{
+							Alias: new("lv"),
+							Path:  "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+						},
+						{
+							Alias: new("sv"),
+							Path:  "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+						},
+					},
+					SchemaDefinition: "lv.ValueStringsAre(\nsv.OneOf(\n\"open\",\n\"closed\",\n),\n)",
+				},
+			}),
+			expectedDesc: "Statuses\nPossible values: `open`, `closed`",
+		},
+		{
 			name:        "Nil custom validator entry should not panic",
 			initialDesc: new("Desc"),
 			validators: NewValidators(ValidatorTypeList, specschema.CustomValidators{
@@ -178,6 +218,16 @@ func TestDescription_AppendValidators(t *testing.T) {
 			expectedDesc: "Numbers\nPossible values: `-10`, `0`, `10`",
 		},
 		{
+			name:        "Int64 OneOf with non-decimal literals",
+			initialDesc: new("Mask"),
+			validators: NewValidators(ValidatorTypeInt64, specschema.CustomValidators{
+				{
+					SchemaDefinition: "int64validator.OneOf(010, 0o10, 0x10, -0x10, 0b101, 1_000)",
+				},
+			}),
+			expectedDesc: "Mask\nPossible values: `8`, `8`, `16`, `-16`, `5`, `1000`",
+		},
+		{
 			name:        "List ValueInt64sAre OneOf",
 			initialDesc: nil,
 			validators: NewValidators(ValidatorTypeList, specschema.CustomValidators{
@@ -196,6 +246,16 @@ func TestDescription_AppendValidators(t *testing.T) {
 				},
 			}),
 			expectedDesc: "Floats\nPossible values: `-1.5`, `1`, `2.5`",
+		},
+		{
+			name:        "Float64 OneOf with non-decimal and scientific literals",
+			initialDesc: new("Floats"),
+			validators: NewValidators(ValidatorTypeFloat64, specschema.CustomValidators{
+				{
+					SchemaDefinition: "float64validator.OneOf(010, 0x10, 0x1.fp3, -0x1.8p1, 1_000.5, 1e3)",
+				},
+			}),
+			expectedDesc: "Floats\nPossible values: `8`, `16`, `15.5`, `-3`, `1000.5`, `1000`",
 		},
 		{
 			name:        "Set ValueFloat64sAre OneOf",
