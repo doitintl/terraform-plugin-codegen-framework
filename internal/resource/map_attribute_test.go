@@ -571,6 +571,111 @@ func TestGeneratorMapAttribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &resource.MapAttribute{
+				Description: new("Permissions"),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.MapValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "mapvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"read\",\n\"write\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorMapAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeMap,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Permissions\nPossible values: `read`, `write`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeMap, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeMap, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "mapvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"read\",\n\"write\",\n),\n)",
+					},
+				}),
+			},
+		},
+		"validators-enum-nil-description": {
+			input: &resource.MapAttribute{
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.MapValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "mapvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"read\",\n\"write\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorMapAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeMap,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Possible values: `read`, `write`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeMap, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeMap, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "mapvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"read\",\n\"write\",\n),\n)",
+					},
+				}),
+			},
+		},
 		"plan-modifiers": {
 			input: &resource.MapAttribute{
 				ElementType: specschema.ElementType{

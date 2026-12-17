@@ -505,6 +505,109 @@ func TestGeneratorListAttribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &provider.ListAttribute{
+				Description: new("Days filter"),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.ListValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorListAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeList,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Days filter\nPossible values: `monday`, `tuesday`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				Validators: convert.NewValidators(convert.ValidatorTypeList, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+					},
+				}),
+			},
+		},
+		"validators-enum-nil-description": {
+			input: &provider.ListAttribute{
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.ListValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorListAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeList,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Possible values: `monday`, `tuesday`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				Validators: convert.NewValidators(convert.ValidatorTypeList, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+					},
+				}),
+			},
+		},
 	}
 
 	for name, testCase := range testCases {

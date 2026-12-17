@@ -571,6 +571,111 @@ func TestGeneratorListAttribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &resource.ListAttribute{
+				Description: new("Days of the week."),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.ListValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorListAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeList,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Days of the week.\nPossible values: `monday`, `tuesday`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeList, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeList, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "listvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"monday\",\n\"tuesday\",\n),\n)",
+					},
+				}),
+			},
+		},
+		"validators-enum-nil-description": {
+			input: &resource.ListAttribute{
+				ElementType: specschema.ElementType{
+					Int64: &specschema.Int64Type{},
+				},
+				Validators: specschema.ListValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/int64validator",
+								},
+							},
+							SchemaDefinition: "listvalidator.ValueInt64sAre(\nint64validator.OneOf(\n1,\n5,\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorListAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeList,
+					"types.Int64Type",
+					"name",
+				),
+				Description: convert.NewDescription(new("Possible values: `1`, `5`")),
+				ElementType: specschema.ElementType{
+					Int64: &specschema.Int64Type{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					Int64: &specschema.Int64Type{},
+				}),
+				PlanModifiers: convert.NewPlanModifiers(convert.PlanModifierTypeList, specschema.CustomPlanModifiers{}),
+				Validators: convert.NewValidators(convert.ValidatorTypeList, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/int64validator",
+							},
+						},
+						SchemaDefinition: "listvalidator.ValueInt64sAre(\nint64validator.OneOf(\n1,\n5,\n),\n)",
+					},
+				}),
+			},
+		},
 		"plan-modifiers": {
 			input: &resource.ListAttribute{
 				ElementType: specschema.ElementType{

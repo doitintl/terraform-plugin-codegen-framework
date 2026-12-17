@@ -46,6 +46,8 @@ func NewGeneratorMapAttribute(name string, a *provider.MapAttribute) (GeneratorM
 
 	v := convert.NewValidators(convert.ValidatorTypeMap, a.Validators.CustomValidators())
 
+	d.AppendValidators(v)
+
 	return GeneratorMapAttribute{
 		AssociatedExternalType: generatorschema.NewAssocExtType(a.AssociatedExternalType),
 		OptionalRequired:       c,

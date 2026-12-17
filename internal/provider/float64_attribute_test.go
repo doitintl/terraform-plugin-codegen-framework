@@ -127,6 +127,37 @@ func TestGeneratorFloat64Attribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &provider.Float64Attribute{
+				Description: new("Weight"),
+				Validators: specschema.Float64Validators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/float64validator",
+								},
+							},
+							SchemaDefinition: "float64validator.OneOf(\n0.5,\n1,\n1.5,\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorFloat64Attribute{
+				CustomType:  convert.NewCustomTypePrimitive(nil, nil, "name"),
+				Description: convert.NewDescription(new("Weight\nPossible values: `0.5`, `1`, `1.5`")),
+				Validators: convert.NewValidators(convert.ValidatorTypeFloat64, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/float64validator",
+							},
+						},
+						SchemaDefinition: "float64validator.OneOf(\n0.5,\n1,\n1.5,\n)",
+					},
+				}),
+			},
+		},
 	}
 
 	for name, testCase := range testCases {

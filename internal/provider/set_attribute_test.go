@@ -504,6 +504,109 @@ func TestGeneratorSetAttribute_New(t *testing.T) {
 				}),
 			},
 		},
+		"validators-enum": {
+			input: &provider.SetAttribute{
+				Description: new("Tags"),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.SetValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorSetAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeSet,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Tags\nPossible values: `alpha`, `beta`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				Validators: convert.NewValidators(convert.ValidatorTypeSet, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+					},
+				}),
+			},
+		},
+		"validators-enum-nil-description": {
+			input: &provider.SetAttribute{
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				Validators: specschema.SetValidators{
+					{
+						Custom: &specschema.CustomValidator{
+							Imports: []code.Import{
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+								},
+								{
+									Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+								},
+							},
+							SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+						},
+					},
+				},
+			},
+			expected: GeneratorSetAttribute{
+				CustomType: convert.NewCustomTypeCollection(
+					nil,
+					nil,
+					convert.CustomCollectionTypeSet,
+					"types.StringType",
+					"name",
+				),
+				Description: convert.NewDescription(new("Possible values: `alpha`, `beta`")),
+				ElementType: specschema.ElementType{
+					String: &specschema.StringType{},
+				},
+				ElementTypeCollection: convert.NewElementType(specschema.ElementType{
+					String: &specschema.StringType{},
+				}),
+				Validators: convert.NewValidators(convert.ValidatorTypeSet, specschema.CustomValidators{
+					&specschema.CustomValidator{
+						Imports: []code.Import{
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator",
+							},
+							{
+								Path: "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+							},
+						},
+						SchemaDefinition: "setvalidator.ValueStringsAre(\nstringvalidator.OneOf(\n\"alpha\",\n\"beta\",\n),\n)",
+					},
+				}),
+			},
+		},
 	}
 
 	for name, testCase := range testCases {
