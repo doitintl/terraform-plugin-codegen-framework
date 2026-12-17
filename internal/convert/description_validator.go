@@ -4,13 +4,14 @@
 package convert
 
 import (
-	"errors"
 	"fmt"
 	"go/ast"
+	"go/constant"
 	"go/parser"
 	"go/token"
+	"maps"
 	"math"
-	"math/big"
+	"path"
 	"strconv"
 	"strings"
 
@@ -18,6 +19,17 @@ import (
 )
 
 const validatorModulePrefix = "github.com/hashicorp/terraform-plugin-framework-validators/"
+
+var (
+	knownValidatorPackages = map[string]struct{}{
+		"mapvalidator":     {},
+		"stringvalidator":  {},
+		"int64validator":   {},
+		"float64validator": {},
+	}
+	minInt64Const = constant.MakeInt64(math.MinInt64)
+	maxInt64Const = constant.MakeInt64(math.MaxInt64)
+)
 
 // AppendValidators parses OneOf validators (stringvalidator.OneOf,
 // int64validator.OneOf, float64validator.OneOf) from the provided Validators
@@ -150,68 +162,95 @@ func resolveValidatorPackages(imports []code.Import) map[string]string {
 		"float64validator": "float64validator",
 	}
 
+	aliases := make(map[string]string)
 	for _, imp := range imports {
 		pkg, ok := strings.CutPrefix(imp.Path, validatorModulePrefix)
 		if !ok {
+			if localIdent := importLocalIdent(imp); localIdent != "" {
+				delete(identToPkg, localIdent)
+			}
 			continue
 		}
-		if _, known := identToPkg[pkg]; !known {
+		if _, known := knownValidatorPackages[pkg]; !known {
+			if localIdent := importLocalIdent(imp); localIdent != "" {
+				delete(identToPkg, localIdent)
+			}
 			continue
 		}
 		if imp.Alias != nil && *imp.Alias != "" {
 			delete(identToPkg, pkg)
 			if *imp.Alias != "_" && *imp.Alias != "." {
-				identToPkg[*imp.Alias] = pkg
+				aliases[*imp.Alias] = pkg
 			}
 		}
 	}
+
+	maps.Copy(identToPkg, aliases)
 
 	return identToPkg
 }
 
-func extractNumericLiteral(arg ast.Expr, allowFloat bool) (string, bool) {
-	prefix := ""
-	if unary, ok := arg.(*ast.UnaryExpr); ok && (unary.Op == token.SUB || unary.Op == token.ADD) {
-		if unary.Op == token.SUB {
-			prefix = "-"
+func importLocalIdent(imp code.Import) string {
+	if imp.Alias != nil && *imp.Alias != "" {
+		if *imp.Alias == "_" || *imp.Alias == "." {
+			return ""
 		}
+		return *imp.Alias
+	}
+	if imp.Path == "" {
+		return ""
+	}
+	base := path.Base(imp.Path)
+	if base == "." || base == "/" {
+		return ""
+	}
+	return base
+}
+
+func extractNumericLiteral(arg ast.Expr, allowFloat bool) (string, bool) {
+	isNeg := false
+	if unary, ok := arg.(*ast.UnaryExpr); ok && (unary.Op == token.SUB || unary.Op == token.ADD) {
+		isNeg = unary.Op == token.SUB
 		arg = unary.X
 	}
 
 	lit, ok := arg.(*ast.BasicLit)
-	if !ok {
+	if !ok || (lit.Kind != token.INT && lit.Kind != token.FLOAT) {
 		return "", false
 	}
 
-	raw := prefix + lit.Value
-
-	switch lit.Kind {
-	case token.INT:
-		val, err := strconv.ParseInt(raw, 0, 64)
-		if err == nil {
-			return strconv.FormatInt(val, 10), true
-		}
-		if allowFloat && errors.Is(err, strconv.ErrRange) {
-			if bi, ok := new(big.Int).SetString(raw, 0); ok {
-				return bi.String(), true
-			}
-		}
-	case token.FLOAT:
-		if !allowFloat {
-			return "", false
-		}
-		val, err := strconv.ParseFloat(raw, 64)
-		if err != nil || math.IsNaN(val) || math.IsInf(val, 0) {
-			return "", false
-		}
-		if val == 0 {
-			val = 0
-		}
-		if math.Abs(val) >= 1e15 || (val != 0 && math.Abs(val) < 1e-6) {
-			return strconv.FormatFloat(val, 'g', -1, 64), true
-		}
-		return strconv.FormatFloat(val, 'f', -1, 64), true
+	val := constant.MakeFromLiteral(lit.Value, lit.Kind, 0)
+	if val.Kind() == constant.Unknown {
+		return "", false
+	}
+	if isNeg {
+		val = constant.UnaryOp(token.SUB, val, 0)
 	}
 
-	return "", false
+	if !allowFloat {
+		if constant.Compare(val, token.LSS, minInt64Const) || constant.Compare(val, token.GTR, maxInt64Const) {
+			return "", false
+		}
+		intVal := constant.ToInt(val)
+		if intVal.Kind() != constant.Int {
+			return "", false
+		}
+		i, ok := constant.Int64Val(intVal)
+		if !ok {
+			return "", false
+		}
+		return strconv.FormatInt(i, 10), true
+	}
+
+	f, _ := constant.Float64Val(val)
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return "", false
+	}
+	if f == 0 {
+		f = 0
+	}
+	if math.Abs(f) >= 1e15 || (f != 0 && math.Abs(f) < 1e-6) {
+		return strconv.FormatFloat(f, 'g', -1, 64), true
+	}
+	return strconv.FormatFloat(f, 'f', -1, 64), true
 }

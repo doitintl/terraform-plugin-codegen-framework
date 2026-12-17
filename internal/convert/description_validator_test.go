@@ -167,6 +167,26 @@ func TestDescription_AppendValidators(t *testing.T) {
 			expectedDesc: "Map keys",
 		},
 		{
+			name:        "Aliased mapvalidator shadowing stringvalidator before stringvalidator aliased",
+			initialDesc: new("Map keys"),
+			validators: NewValidators(ValidatorTypeMap, specschema.CustomValidators{
+				{
+					Imports: []code.Import{
+						{
+							Alias: new("stringvalidator"),
+							Path:  "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator",
+						},
+						{
+							Alias: new("sv"),
+							Path:  "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator",
+						},
+					},
+					SchemaDefinition: "stringvalidator.KeysAre(\nsv.OneOf(\n\"k1\",\n\"k2\",\n),\n)",
+				},
+			}),
+			expectedDesc: "Map keys",
+		},
+		{
 			name:        "Aliased stringvalidator OneOf should append",
 			initialDesc: new("Statuses"),
 			validators: NewValidators(ValidatorTypeList, specschema.CustomValidators{
@@ -185,6 +205,21 @@ func TestDescription_AppendValidators(t *testing.T) {
 				},
 			}),
 			expectedDesc: "Statuses\nPossible values: `open`, `closed`",
+		},
+		{
+			name:        "Non-validator import shadowing stringvalidator should not append",
+			initialDesc: new("Custom"),
+			validators: NewValidators(ValidatorTypeString, specschema.CustomValidators{
+				{
+					Imports: []code.Import{
+						{
+							Path: "example.com/custom/stringvalidator",
+						},
+					},
+					SchemaDefinition: `stringvalidator.OneOf("a", "b")`,
+				},
+			}),
+			expectedDesc: "Custom",
 		},
 		{
 			name:        "Nil custom validator entry should not panic",
@@ -226,6 +261,16 @@ func TestDescription_AppendValidators(t *testing.T) {
 				},
 			}),
 			expectedDesc: "Mask\nPossible values: `8`, `8`, `16`, `-16`, `5`, `1000`",
+		},
+		{
+			name:        "Int64 OneOf with integral float constants",
+			initialDesc: new("Numbers"),
+			validators: NewValidators(ValidatorTypeInt64, specschema.CustomValidators{
+				{
+					SchemaDefinition: "int64validator.OneOf(1, 2.0, 1e3, 0x1p4, -2.0, 9223372036854775807.0, 2.5)",
+				},
+			}),
+			expectedDesc: "Numbers\nPossible values: `1`, `2`, `1000`, `16`, `-2`, `9223372036854775807`",
 		},
 		{
 			name:        "List ValueInt64sAre OneOf",
