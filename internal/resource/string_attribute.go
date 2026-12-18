@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/resource"
+	"github.com/doitintl/terraform-plugin-codegen-spec/resource"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/model"
@@ -23,6 +23,7 @@ type GeneratorStringAttribute struct {
 	Description              convert.Description
 	PlanModifiers            convert.PlanModifiers
 	Sensitive                convert.Sensitive
+	WriteOnly                convert.WriteOnly
 	Validators               convert.Validators
 }
 
@@ -58,6 +59,7 @@ func NewGeneratorStringAttribute(name string, a *resource.StringAttribute) (Gene
 		Description:              d,
 		PlanModifiers:            pm,
 		Sensitive:                s,
+		WriteOnly:                convert.NewWriteOnly(a.WriteOnly),
 		Validators:               v,
 	}, nil
 }
@@ -125,6 +127,10 @@ func (g GeneratorStringAttribute) Equal(ga generatorschema.GeneratorAttribute) b
 		return false
 	}
 
+	if g.WriteOnly != h.WriteOnly {
+		return false
+	}
+
 	return g.Validators.Equal(h.Validators)
 }
 
@@ -135,6 +141,7 @@ func (g GeneratorStringAttribute) Schema(name generatorschema.FrameworkIdentifie
 	b.Write(g.CustomType.Schema())
 	b.Write(g.ComputedOptionalRequired.Schema())
 	b.Write(g.Sensitive.Schema())
+	b.Write(g.WriteOnly.Schema())
 	b.Write(g.Description.Schema())
 	b.Write(g.DeprecationMessage.Schema())
 	b.Write(g.PlanModifiers.Schema())
@@ -150,6 +157,7 @@ func (g GeneratorStringAttribute) ModelField(name generatorschema.FrameworkIdent
 		Name:      name.ToPascalCase(),
 		TfsdkName: name.ToString(),
 		ValueType: model.StringValueType,
+		WriteOnly: bool(g.WriteOnly),
 	}
 
 	customValueType := g.CustomType.ValueType()

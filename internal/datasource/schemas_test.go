@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
 	"github.com/google/go-cmp/cmp"
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/schema"

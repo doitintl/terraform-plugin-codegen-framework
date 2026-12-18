@@ -6,7 +6,7 @@ package convert
 import (
 	"bytes"
 
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
 )
 
 type ComputedOptionalRequired struct {

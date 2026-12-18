@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/resource"
+	"github.com/doitintl/terraform-plugin-codegen-spec/resource"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/model"
@@ -23,6 +23,7 @@ type GeneratorBoolAttribute struct {
 	Description              convert.Description
 	PlanModifiers            convert.PlanModifiers
 	Sensitive                convert.Sensitive
+	WriteOnly                convert.WriteOnly
 	Validators               convert.Validators
 }
 
@@ -56,6 +57,7 @@ func NewGeneratorBoolAttribute(name string, a *resource.BoolAttribute) (Generato
 		Description:              d,
 		PlanModifiers:            pm,
 		Sensitive:                s,
+		WriteOnly:                convert.NewWriteOnly(a.WriteOnly),
 		Validators:               v,
 	}, nil
 }
@@ -123,6 +125,10 @@ func (g GeneratorBoolAttribute) Equal(ga generatorschema.GeneratorAttribute) boo
 		return false
 	}
 
+	if g.WriteOnly != h.WriteOnly {
+		return false
+	}
+
 	return g.Validators.Equal(h.Validators)
 }
 
@@ -133,6 +139,7 @@ func (g GeneratorBoolAttribute) Schema(name generatorschema.FrameworkIdentifier)
 	b.Write(g.CustomType.Schema())
 	b.Write(g.ComputedOptionalRequired.Schema())
 	b.Write(g.Sensitive.Schema())
+	b.Write(g.WriteOnly.Schema())
 	b.Write(g.Description.Schema())
 	b.Write(g.DeprecationMessage.Schema())
 	b.Write(g.PlanModifiers.Schema())
@@ -148,6 +155,7 @@ func (g GeneratorBoolAttribute) ModelField(name generatorschema.FrameworkIdentif
 		Name:      name.ToPascalCase(),
 		TfsdkName: name.ToString(),
 		ValueType: model.BoolValueType,
+		WriteOnly: bool(g.WriteOnly),
 	}
 
 	customValueType := g.CustomType.ValueType()

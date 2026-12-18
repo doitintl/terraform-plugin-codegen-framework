@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/code"
+	"github.com/doitintl/terraform-plugin-codegen-spec/code"
 )
 
 const validatorModulePrefix = "github.com/hashicorp/terraform-plugin-framework-validators/"

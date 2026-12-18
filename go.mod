@@ -3,9 +3,9 @@ module github.com/doitintl/terraform-plugin-codegen-framework
 go 1.27.5
 
 require (
+	github.com/doitintl/terraform-plugin-codegen-spec v0.0.0-20261218133300-cf755470b0ed
 	github.com/google/go-cmp v0.7.0
 	github.com/hashicorp/cli v1.1.7
-	github.com/hashicorp/terraform-plugin-codegen-spec v0.2.0
 	github.com/mattn/go-colorable v0.1.16
 )
 

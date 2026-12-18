@@ -11,8 +11,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/doitintl/terraform-plugin-codegen-spec/spec"
 	"github.com/hashicorp/cli"
-	"github.com/hashicorp/terraform-plugin-codegen-spec/spec"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/input"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/validate"
