@@ -42,6 +42,11 @@ testdata:
 		--package generated \
 		--output ./internal/cmd/testdata/custom_and_external/resources_output
 
+	go run ./cmd/tfplugingen-framework generate resources \
+		--input ./internal/cmd/testdata/writeonly/ir.json \
+		--package generated \
+		--output ./internal/cmd/testdata/writeonly/resources_output
+
 	go run ./cmd/tfplugingen-framework generate data-sources \
 		--input ./internal/cmd/testdata/custom_and_external/ir.json \
 		--package generated \

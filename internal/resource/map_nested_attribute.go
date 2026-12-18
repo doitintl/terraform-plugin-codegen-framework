@@ -8,7 +8,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/resource"
+	"github.com/doitintl/terraform-plugin-codegen-spec/resource"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/model"
@@ -25,6 +25,7 @@ type GeneratorMapNestedAttribute struct {
 	NestedAttributeObject    NestedAttributeObject
 	PlanModifiers            convert.PlanModifiers
 	Sensitive                convert.Sensitive
+	WriteOnly                convert.WriteOnly
 	Validators               convert.Validators
 }
 
@@ -76,6 +77,7 @@ func NewGeneratorMapNestedAttribute(name string, a *resource.MapNestedAttribute)
 		NestedAttributeObject: nat,
 		PlanModifiers:         pmm,
 		Sensitive:             s,
+		WriteOnly:             convert.NewWriteOnly(a.WriteOnly),
 		Validators:            vm,
 	}, nil
 }
@@ -147,6 +149,10 @@ func (g GeneratorMapNestedAttribute) Equal(ga schema.GeneratorAttribute) bool {
 		return false
 	}
 
+	if g.WriteOnly != h.WriteOnly {
+		return false
+	}
+
 	return g.Validators.Equal(h.Validators)
 }
 
@@ -164,6 +170,7 @@ func (g GeneratorMapNestedAttribute) Schema(name schema.FrameworkIdentifier) (st
 	b.Write(g.CustomType.Schema())
 	b.Write(g.ComputedOptionalRequired.Schema())
 	b.Write(g.Sensitive.Schema())
+	b.Write(g.WriteOnly.Schema())
 	b.Write(g.Description.Schema())
 	b.Write(g.DeprecationMessage.Schema())
 	b.Write(g.PlanModifiers.Schema())
@@ -179,6 +186,7 @@ func (g GeneratorMapNestedAttribute) ModelField(name schema.FrameworkIdentifier)
 		Name:      name.ToPascalCase(),
 		TfsdkName: name.ToString(),
 		ValueType: model.MapValueType,
+		WriteOnly: bool(g.WriteOnly),
 	}
 
 	customValueType := g.CustomType.ValueType()

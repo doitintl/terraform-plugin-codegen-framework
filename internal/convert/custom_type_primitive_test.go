@@ -6,7 +6,7 @@ package convert
 import (
 	"testing"
 
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
 )
 
 func TestCustomTypePrimitive_TypeString(t *testing.T) {

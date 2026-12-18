@@ -21,15 +21,15 @@ Full usage info and examples live on the HashiCorp developer site: https://devel
 
 ### Installation
 
-You install a copy of the binary manually from the [releases](https://github.com/hashicorp/terraform-plugin-codegen-framework/releases) tab, or install via the Go toolchain:
+Install the DoiT fork from this checkout with the Go toolchain.
 
 ```shell
-go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
+go install ./cmd/tfplugingen-framework
 ```
 
 ### Generate Command
 
-The generate command uses a specification](https://github.com/hashicorp/terraform-plugin-codegen-spec) as input and generates Terraform Provider code as output.
+The generate command reads a [DoiT Provider Code Specification](https://github.com/doitintl/terraform-plugin-codegen-spec) and generates Go code for a Terraform provider. Both IR 0.1 and 0.2 are supported. Keep the spec version in [go.mod](go.mod) in sync with the [DoiT OpenAPI generator](https://github.com/doitintl/terraform-plugin-codegen-openapi).
 
 For example:
 
@@ -40,6 +40,25 @@ tfplugingen-framework generate all \
 ```
 
 Refer to the [documentation](https://developer.hashicorp.com/terraform/plugin/code-generation/framework-generator#generate-command) for further details.
+
+### Write-only resource arguments
+
+IR 0.2 supports `write_only: true` on resource attributes. The generator emits
+`WriteOnly: true` for each marked attribute, including nested children.
+`sensitive` controls redaction independently. The spec parser rejects invalid
+combinations and nesting before generation.
+
+[Write-only arguments](https://developer.hashicorp.com/terraform/plugin/framework/resources/write-only-arguments)
+require Terraform 1.11 or newer and Terraform Plugin Framework v1.14 or newer.
+Read them from `req.Config` in Create and Update. Their values are null in
+the plan and state, so changing a secret alone produces no diff.
+
+In the [connection example](internal/cmd/testdata/writeonly/ir.json), the
+OpenAPI generator supplies a required `credentials_version` integer alongside
+the write-only `credentials` object. Start at 1 and increment the version when
+rotating credentials. The framework generator renders the version as an
+ordinary attribute. Provider code sends credentials on creation and when
+the version changes, keeping the version itself out of API requests.
 
 ### Scaffold Command
 

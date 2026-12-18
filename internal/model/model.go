@@ -24,10 +24,16 @@ type Field struct {
 	Name      string
 	TfsdkName string
 	ValueType string
+	WriteOnly bool
 }
 
 func (f Field) String() string {
-	return fmt.Sprintf("%s %s `tfsdk:%q`", f.Name, f.ValueType, f.TfsdkName)
+	field := fmt.Sprintf("%s %s `tfsdk:%q`", f.Name, f.ValueType, f.TfsdkName)
+	if f.WriteOnly {
+		return fmt.Sprintf("// %s is write-only. Read it from req.Config because it is null in plan and state.\n%s", f.Name, field)
+	}
+
+	return field
 }
 
 type Model struct {

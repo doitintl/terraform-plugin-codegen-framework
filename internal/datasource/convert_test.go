@@ -6,10 +6,10 @@ package datasource
 import (
 	"testing"
 
+	"github.com/doitintl/terraform-plugin-codegen-spec/datasource"
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
+	"github.com/doitintl/terraform-plugin-codegen-spec/spec"
 	"github.com/google/go-cmp/cmp"
-	"github.com/hashicorp/terraform-plugin-codegen-spec/datasource"
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
-	"github.com/hashicorp/terraform-plugin-codegen-spec/spec"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	generatorschema "github.com/doitintl/terraform-plugin-codegen-framework/internal/schema"

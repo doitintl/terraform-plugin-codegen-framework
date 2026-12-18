@@ -6,7 +6,7 @@ package resource
 import (
 	"bytes"
 
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/convert"
 	generatorschema "github.com/doitintl/terraform-plugin-codegen-framework/internal/schema"

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/code"
-	specschema "github.com/hashicorp/terraform-plugin-codegen-spec/schema"
+	"github.com/doitintl/terraform-plugin-codegen-spec/code"
+	specschema "github.com/doitintl/terraform-plugin-codegen-spec/schema"
 
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/logging"
 	"github.com/doitintl/terraform-plugin-codegen-framework/internal/model"

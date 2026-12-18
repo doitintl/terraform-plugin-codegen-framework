@@ -6,8 +6,8 @@ package resource
 import (
 	"fmt"
 
-	"github.com/hashicorp/terraform-plugin-codegen-spec/resource"
-	"github.com/hashicorp/terraform-plugin-codegen-spec/spec"
+	"github.com/doitintl/terraform-plugin-codegen-spec/resource"
+	"github.com/doitintl/terraform-plugin-codegen-spec/spec"
 
 	generatorschema "github.com/doitintl/terraform-plugin-codegen-framework/internal/schema"
 )

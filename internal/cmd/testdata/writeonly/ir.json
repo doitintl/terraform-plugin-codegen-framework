@@ -1,0 +1,230 @@
+{
+	"provider": {
+		"name": "example"
+	},
+	"resources": [
+		{
+			"name": "integration_v2_connection",
+			"schema": {
+				"attributes": [
+					{
+						"name": "config",
+						"single_nested": {
+							"computed_optional_required": "required",
+							"attributes": [
+								{
+									"name": "region",
+									"string": {
+										"computed_optional_required": "computed_optional"
+									}
+								}
+							]
+						}
+					},
+					{
+						"name": "credentials",
+						"single_nested": {
+							"computed_optional_required": "required",
+							"attributes": [
+								{
+									"name": "access_key",
+									"single_nested": {
+										"computed_optional_required": "optional",
+										"attributes": [
+											{
+												"name": "id",
+												"string": {
+													"computed_optional_required": "required",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											},
+											{
+												"name": "secret",
+												"string": {
+													"computed_optional_required": "required",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											}
+										],
+										"write_only": true
+									}
+								},
+								{
+									"name": "api_key",
+									"single_nested": {
+										"computed_optional_required": "optional",
+										"attributes": [
+											{
+												"name": "application_key",
+												"string": {
+													"computed_optional_required": "optional",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											},
+											{
+												"name": "key",
+												"string": {
+													"computed_optional_required": "required",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											}
+										],
+										"write_only": true
+									}
+								},
+								{
+									"name": "client_credentials",
+									"single_nested": {
+										"computed_optional_required": "optional",
+										"attributes": [
+											{
+												"name": "client_id",
+												"string": {
+													"computed_optional_required": "required",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											},
+											{
+												"name": "client_secret",
+												"string": {
+													"computed_optional_required": "required",
+													"sensitive": true,
+													"write_only": true,
+													"validators": [
+														{
+															"custom": {
+																"imports": [
+																	{
+																		"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+																	}
+																],
+																"schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+															}
+														}
+													]
+												}
+											}
+										],
+										"write_only": true
+									}
+								}
+							],
+							"write_only": true
+						}
+					},
+					{
+						"name": "credentials_version",
+						"int64": {
+							"computed_optional_required": "required",
+							"description": "Start at 1 and increment this value whenever you change credentials.",
+							"validators": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+											}
+										],
+										"schema_definition": "int64validator.AtLeast(1)"
+									}
+								}
+							]
+						}
+					},
+					{
+						"name": "provider_id",
+						"string": {
+							"computed_optional_required": "required"
+						}
+					},
+					{
+						"name": "credential_metadata",
+						"single_nested": {
+							"computed_optional_required": "computed",
+							"attributes": [
+								{
+									"name": "configured",
+									"bool": {
+										"computed_optional_required": "computed"
+									}
+								}
+							]
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed"
+						}
+					}
+				]
+			}
+		}
+	],
+	"version": "0.2"
+}
